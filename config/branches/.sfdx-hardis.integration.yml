@@ -1,0 +1,3 @@
+mergeTargets:
+  - uat
+externalTestEnvironment: sfdx_hardis_e2e_integration

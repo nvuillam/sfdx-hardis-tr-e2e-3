@@ -1,0 +1,3 @@
+mergeTargets:
+  - preprod
+externalTestEnvironment: sfdx_hardis_e2e_uat

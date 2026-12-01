@@ -1,0 +1,41 @@
+projectName: sfdx-hardis-tr-e2e
+developmentBranch: integration
+useDeltaDeployment: false
+testLevel: NoTestRun
+genericTicketingProviderRegex: "(HEL-[0-9]+)"
+genericTicketingProviderUrlBuilder: "https://tickets.helios-solar.demo/browse/{REF}"
+externalTestProviders:
+  - provider: testzeus
+  - provider: generic
+    label: aer
+externalTestsPreDeploy:
+  - id: apex-aer
+    label: Apex tests on the sources (aer)
+    provider: generic
+    mode: run
+    scope: suites
+    suites: [all]
+    includeTargetBranches: [integration, uat]
+    parameters:
+      needsOrg: false
+      runCommand: 'echo y | sf plugins install @octoberswimmer/aer-sf-plugin >/dev/null 2>&1; sf aer apex run test --install-aer --test-level RunLocalTests --result-format junit --output-dir aer-results; cp aer-results/test-result.xml "$SFDX_HARDIS_EXTERNAL_TEST_REPORT_FILE"'
+  - id: e2e-tickets
+    label: End to end tests of the tickets (TestZeus)
+    provider: testzeus
+    mode: check
+    scope: tickets
+    maxAgeDays: 7
+    includeTargetBranches: [uat]
+  - id: smoke-suite
+    label: Smoke suite before uat (TestZeus)
+    provider: testzeus
+    mode: run
+    scope: suites
+    suites: [sfdx_hardis_e2e_smoke]
+    timeoutMinutes: 40
+    includeTargetBranches: [uat]
+externalTestsPostDeploy:
+  - id: e2e-after-deploy
+    label: End to end tests of the deployed tickets (TestZeus)
+    provider: testzeus
+    scope: tickets
